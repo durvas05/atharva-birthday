@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1c1208;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.bg-wrap {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 25% 25%, #3a2510 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 75%, #2a1a08 0%, transparent 55%),
+    #1c1208;
+  z-index: 0;
+}
+
+/* Card frame */
+.card-frame {
+  position: relative; z-index: 1;
+  width: 380px;
+  padding: 22px 22px 18px;
+  background: #ede0c4;
+  border-radius: 10px;
+  border: 1.5px solid #c8a870;
+  box-shadow: 0 0 0 5px #1c1208, 0 0 0 7px #c8a870, 0 24px 70px rgba(0,0,0,0.7);
+}
+.card-frame::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: 10px;
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(100,70,20,0.025) 3px, rgba(100,70,20,0.025) 4px);
+  pointer-events: none;
+}
+
+.corner-tl, .corner-tr, .corner-bl, .corner-br {
+  position: absolute; width: 28px; height: 28px;
+  border-color: #b8924a; border-style: solid; opacity: 0.55;
+}
+.corner-tl { top:7px; left:7px; border-width:1.5px 0 0 1.5px; border-radius:3px 0 0 0; }
+.corner-tr { top:7px; right:7px; border-width:1.5px 1.5px 0 0; border-radius:0 3px 0 0; }
+.corner-bl { bottom:7px; left:7px; border-width:0 0 1.5px 1.5px; border-radius:0 0 0 3px; }
+.corner-br { bottom:7px; right:7px; border-width:0 1.5px 1.5px 0; border-radius:0 0 3px 0; }
+
+.floral-header { text-align: center; margin-bottom: 14px; }
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 11px; letter-spacing: 0.28em; color: #7a5c3a;
+  text-transform: uppercase; margin-top: 4px; opacity: 0.75;
+}
+
+/* Envelope */
+.envelope-wrap {
+  position: relative; width: 336px; height: 224px;
+  cursor: pointer; margin: 0 auto;
+}
+
+.env-body {
+  position: absolute; bottom:0; left:0;
+  width:336px; height:196px;
+  background:#f0e2c4;
+  border-radius:3px 3px 10px 10px;
+  border:1px solid #c8a870;
+  box-shadow:0 6px 24px rgba(0,0,0,0.22);
+}
+.env-body::after {
+  content:''; position:absolute; inset:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(120,80,20,0.03) 3px,rgba(120,80,20,0.03) 4px);
+  pointer-events:none;
+}
+.env-left {
+  position:absolute; bottom:0; left:0; width:0; height:0;
+  border-left:169px solid #d8c49e;
+  border-top:98px solid transparent; border-bottom:98px solid transparent; z-index:1;
+}
+.env-right {
+  position:absolute; bottom:0; right:0; width:0; height:0;
+  border-right:169px solid #cbb890;
+  border-top:98px solid transparent; border-bottom:98px solid transparent; z-index:1;
+}
+.env-bottom {
+  position:absolute; bottom:0; left:0; width:0; height:0;
+  border-left:169px solid #c4aa7a; border-right:169px solid transparent;
+  border-bottom:108px solid #c4aa7a; z-index:2;
+}
+.env-bottom-r {
+  position:absolute; bottom:0; left:0; width:0; height:0;
+  border-right:169px solid #bca070; border-left:169px solid transparent;
+  border-bottom:108px solid #bca070; z-index:2;
+}
+.env-crease {
+  position:absolute; top:103px; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent 0%,#c8a870 20%,#c8a870 80%,transparent 100%);
+  opacity:0.45; z-index:3;
+}
+
+/* Top flap */
+.env-flap {
+  position:absolute; top:0; left:0; width:0; height:0;
+  border-left:169px solid transparent; border-right:169px solid transparent;
+  border-top:108px solid #d4ba8c;
+  transform-origin:top center;
+  transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);
+  z-index:8;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,0.2));
+}
+.env-flap.open { transform:rotateX(180deg); }
+
+/* Wax seal — sits exactly on the flap crease */
+.wax-seal {
+  position:absolute;
+  top:80px; /* centers the 58px seal on the 108px crease line */
+  left:50%; transform:translateX(-50%);
+  width:58px; height:58px;
+  z-index:9;
+  transition:opacity 0.3s ease, transform 0.35s ease;
+}
+.wax-seal.broken {
+  opacity:0;
+  transform:translateX(-50%) scale(0.3) rotate(20deg);
+}
+
+.hint {
+  text-align:center; margin-top:12px;
+  font-family:'IM Fell English',serif; font-size:12px; font-style:italic;
+  color:#b8924a; letter-spacing:0.12em; opacity:0.8; min-height:18px;
+}
+.bottom-flourish { text-align:center; margin-top:12px; }
+
+/* ── Overlay letter ── */
+.letter-overlay {
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  z-index:200;
+  opacity:0; pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+.letter-overlay.open { opacity:1; pointer-events:auto; }
+
+.overlay-backdrop {
+  position:absolute; inset:0;
+  background:rgba(18,10,3,0.75);
+  backdrop-filter:blur(4px);
+}
+
+.letter-paper {
+  position:relative; z-index:2;
+  width:340px;
+  background:#fef8ec;
+  border-radius:4px;
+  border:1px solid #d4c09a;
+  padding:2.4rem 2.2rem 2rem;
+  box-shadow:0 0 0 4px rgba(184,146,74,0.12), 0 24px 70px rgba(0,0,0,0.55);
+  transform:translateY(28px) scale(0.93);
+  transition:transform 0.5s cubic-bezier(0.34,1.3,0.64,1) 0.12s;
+  overflow:hidden;
+}
+.letter-overlay.open .letter-paper {
+  transform:translateY(0) scale(1);
+}
+
+/* lined paper */
+.letter-paper::before {
+  content:''; position:absolute; inset:0;
+  background-image:repeating-linear-gradient(transparent,transparent 30px,rgba(160,120,60,0.10) 30px,rgba(160,120,60,0.10) 31px);
+  background-position:0 46px;
+}
+/* aged corners */
+.letter-paper::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(160,110,40,0.13) 0%,transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(140,100,40,0.11) 0%,transparent 38%),
+    radial-gradient(ellipse at 100% 0%,rgba(130,95,40,0.08) 0%,transparent 28%),
+    radial-gradient(ellipse at 0% 100%,rgba(150,105,40,0.08) 0%,transparent 28%);
+}
+
+.letter-inner { position:relative; z-index:1; text-align:center; }
+
+.letter-title {
+  font-family:'Playfair Display',serif;
+  font-size:20px; font-weight:600; color:#9b5060; letter-spacing:0.03em; margin-bottom:4px;
+}
+.letter-divider {
+  display:flex; align-items:center; gap:10px; justify-content:center; margin:8px 0 14px;
+}
+.letter-divider hr { border:none; border-top:0.5px solid #c8a870; width:60px; }
+.letter-divider span { color:#b8924a; font-size:11px; }
+
+.letter-body {
+  font-family:'IM Fell English',serif;
+  font-size:14.5px; line-height:1.85; color:#3a2a1a; font-style:italic;
+}
+.letter-sign {
+  margin-top:18px; font-family:'Playfair Display',serif;
+  font-size:13px; font-style:italic; color:#7a5c3a;
+}
+.letter-close {
+  margin-top:20px; display:inline-block;
+  font-family:'Cormorant Garamond',serif;
+  font-size:11px; letter-spacing:0.2em; color:#c8a870; cursor:pointer;
+  text-transform:uppercase; border-bottom:0.5px solid #c8a870; padding-bottom:1px;
+  transition:color 0.2s, border-color 0.2s;
+}
+.letter-close:hover { color:#9b5060; border-color:#9b5060; }
+
+@keyframes floatUp {
+  0% { transform:translateY(0) scale(0.3); opacity:1; }
+  100% { transform:translateY(-70px) scale(1); opacity:0; }
+}
+.sparkle { position:fixed; pointer-events:none; animation:floatUp 0.95s ease forwards; font-size:16px; z-index:300; }
+</style>
+</head>
+<body>
+<div class="bg-wrap"></div>
+
+<!-- Letter overlay -->
+<div class="letter-overlay" id="letterOverlay">
+  <div class="overlay-backdrop" onclick="closeCard()"></div>
+  <div class="letter-paper">
+    <div class="letter-inner">
+      <!-- Mini floral -->
+      <div style="margin-bottom:10px">
+        <svg width="180" height="34" viewBox="0 0 180 34" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 20 Q42 10 78 17" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.7"/>
+          <path d="M102 17 Q138 10 170 20" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.7"/>
+          <ellipse cx="32" cy="13" rx="6" ry="2.8" fill="#8a9e7a" transform="rotate(-22 32 13)" opacity="0.65"/>
+          <ellipse cx="58" cy="10" rx="5" ry="2.3" fill="#a0b48a" transform="rotate(-38 58 10)" opacity="0.6"/>
+          <ellipse cx="148" cy="13" rx="6" ry="2.8" fill="#8a9e7a" transform="rotate(22 148 13)" opacity="0.65"/>
+          <ellipse cx="122" cy="10" rx="5" ry="2.3" fill="#a0b48a" transform="rotate(38 122 10)" opacity="0.6"/>
+          <circle cx="12" cy="22" r="5.5" fill="#c47a8a" opacity="0.85"/>
+          <circle cx="12" cy="22" r="3.8" fill="#d4909e"/>
+          <circle cx="12" cy="22" r="2.2" fill="#e8b0bc"/>
+          <circle cx="168" cy="22" r="5.5" fill="#c47a8a" opacity="0.85"/>
+          <circle cx="168" cy="22" r="3.8" fill="#d4909e"/>
+          <circle cx="168" cy="22" r="2.2" fill="#e8b0bc"/>
+          <circle cx="90" cy="17" r="3" fill="#b8924a" opacity="0.8"/>
+          <circle cx="90" cy="17" r="1.8" fill="#d4aa6a"/>
+          <circle cx="76" cy="17" r="1.2" fill="#b8924a" opacity="0.45"/>
+          <circle cx="104" cy="17" r="1.2" fill="#b8924a" opacity="0.45"/>
+        </svg>
+      </div>
+
+      <div class="letter-title">Happy Birthday, Atharva! </div>
+      <div class="letter-divider"><hr><span>✦</span><hr></div>
+      <div class="letter-body">
+        I know birthdays are not really your thing… but you’re my friend now, and I just can’t let this day pass 
+        like it doesn’t matter, because you do. You deserve to be celebrated, even if you don’t always believe 
+        that yourself. <br>
+        I truly hope this year is gentle with you. That it brings you quiet happiness, little moments of peace, 
+        and the kind of joy that stays. You deserve so much more than you give yourself credit for. 
+        And that smile of yours… it means more than you know. I hope life gives you countless reasons to keep it. 
+        Here’s to many more last-minute Trader Joe’s and Target runs, endless roommate rants, late-night walks, 
+        gossip sessions, cooking and eating together.Remember, I’m always going to be here for you through the good days, 
+        the hard ones and everything in between. Always cheering for you, always on your side. And even if birthdays aren’t your favorite, 
+        I hope today reminds you just a little how much you matter, and how deeply you’re appreciated.
+      </div>
+      <div class="letter-sign">— with all my love, always, 
+        <br>Durva</div>
+      <div><span class="letter-close" onclick="closeCard()">close letter</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Card -->
+<div class="card-frame">
+  <div class="corner-tl"></div><div class="corner-tr"></div>
+  <div class="corner-bl"></div><div class="corner-br"></div>
+
+  <div class="floral-header">
+    <svg width="296" height="48" viewBox="0 0 296 48" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 28 Q35 16 68 22" stroke="#8a9e7a" stroke-width="1" fill="none" opacity="0.7"/>
+      <path d="M22 22 Q26 12 36 14" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.6"/>
+      <path d="M45 17 Q50 8 60 11" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.6"/>
+      <ellipse cx="28" cy="15" rx="6" ry="3" fill="#8a9e7a" transform="rotate(-28 28 15)" opacity="0.7"/>
+      <ellipse cx="52" cy="10" rx="5.5" ry="2.5" fill="#a0b48a" transform="rotate(-42 52 10)" opacity="0.65"/>
+      <circle cx="10" cy="30" r="6" fill="#c47a8a" opacity="0.88"/>
+      <circle cx="10" cy="30" r="4" fill="#d4909e"/>
+      <circle cx="10" cy="30" r="2.3" fill="#e8b0bc"/>
+      <circle cx="68" cy="24" r="3.5" fill="#d4aa6a" opacity="0.75"/>
+      <circle cx="68" cy="24" r="2" fill="#e8c47a"/>
+      <circle cx="36" cy="18" r="2.8" fill="#c47a8a" opacity="0.55"/>
+      <text x="148" y="22" text-anchor="middle" font-size="16" fill="#b8924a" opacity="0.85" font-family="serif">✦</text>
+      <line x1="78" y1="38" x2="128" y2="38" stroke="#b8924a" stroke-width="0.5" opacity="0.5"/>
+      <line x1="168" y1="38" x2="218" y2="38" stroke="#b8924a" stroke-width="0.5" opacity="0.5"/>
+      <circle cx="148" cy="38" r="2.2" fill="#b8924a" opacity="0.6"/>
+      <circle cx="133" cy="38" r="1.2" fill="#b8924a" opacity="0.35"/>
+      <circle cx="163" cy="38" r="1.2" fill="#b8924a" opacity="0.35"/>
+      <path d="M288 28 Q261 16 228 22" stroke="#8a9e7a" stroke-width="1" fill="none" opacity="0.7"/>
+      <path d="M274 22 Q270 12 260 14" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.6"/>
+      <path d="M251 17 Q246 8 236 11" stroke="#8a9e7a" stroke-width="0.8" fill="none" opacity="0.6"/>
+      <ellipse cx="268" cy="15" rx="6" ry="3" fill="#8a9e7a" transform="rotate(28 268 15)" opacity="0.7"/>
+      <ellipse cx="244" cy="10" rx="5.5" ry="2.5" fill="#a0b48a" transform="rotate(42 244 10)" opacity="0.65"/>
+      <circle cx="286" cy="30" r="6" fill="#c47a8a" opacity="0.88"/>
+      <circle cx="286" cy="30" r="4" fill="#d4909e"/>
+      <circle cx="286" cy="30" r="2.3" fill="#e8b0bc"/>
+      <circle cx="228" cy="24" r="3.5" fill="#d4aa6a" opacity="0.75"/>
+      <circle cx="228" cy="24" r="2" fill="#e8c47a"/>
+      <circle cx="260" cy="18" r="2.8" fill="#c47a8a" opacity="0.55"/>
+    </svg>
+    <div class="card-title">A letter for you</div>
+  </div>
+
+  <div class="envelope-wrap" id="envelopeWrap" onclick="openCard()">
+    <div class="env-body"></div>
+    <div class="env-left"></div>
+    <div class="env-right"></div>
+    <div class="env-bottom"></div>
+    <div class="env-bottom-r"></div>
+    <div class="env-crease"></div>
+    <div class="env-flap" id="envFlap"></div>
+
+    <!-- Wax seal on the flap crease -->
+    <div class="wax-seal" id="waxSeal">
+      <svg width="58" height="58" viewBox="0 0 58 58" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="29" cy="29" r="26" fill="#8a2a38"/>
+        <circle cx="29" cy="29" r="23.5" fill="#a33345"/>
+        <circle cx="29" cy="29" r="21" fill="#b84055"/>
+        <ellipse cx="22" cy="19" rx="5.5" ry="3.5" fill="rgba(255,255,255,0.13)" transform="rotate(-18 22 19)"/>
+        <circle cx="29" cy="29" r="17.5" fill="none" stroke="#f0b0b8" stroke-width="0.8" opacity="0.45"/>
+        <g transform="translate(29,29)">
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(45)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(90)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(135)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(180)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(225)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(270)"/>
+          <ellipse cx="0" cy="-9.5" rx="3" ry="5" fill="#f4c0c8" opacity="0.92" transform="rotate(315)"/>
+          <circle cx="0" cy="0" r="4.5" fill="#e8ce50"/>
+          <circle cx="0" cy="0" r="3" fill="#f4de68"/>
+          <circle cx="0" cy="-1.5" r="0.6" fill="#b89820" opacity="0.9"/>
+          <circle cx="1.3" cy="0.8" r="0.6" fill="#b89820" opacity="0.9"/>
+          <circle cx="-1.3" cy="0.8" r="0.6" fill="#b89820" opacity="0.9"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <p class="hint" id="hintText">~ tap the seal to open ~</p>
+
+  <div class="bottom-flourish">
+    <svg width="210" height="22" viewBox="0 0 210 22" xmlns="http://www.w3.org/2000/svg" opacity="0.5">
+      <line x1="0" y1="11" x2="82" y2="11" stroke="#b8924a" stroke-width="0.5"/>
+      <path d="M84 11 Q94 3 105 11 Q116 19 126 11" stroke="#c47a8a" stroke-width="1" fill="none"/>
+      <line x1="128" y1="11" x2="210" y2="11" stroke="#b8924a" stroke-width="0.5"/>
+      <circle cx="105" cy="11" r="2.2" fill="#c47a8a"/>
+      <circle cx="90" cy="11" r="1.2" fill="#d4aa6a"/>
+      <circle cx="120" cy="11" r="1.2" fill="#d4aa6a"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  let opened = false;
+
+  function openCard() {
+    if (opened) return;
+    opened = true;
+    document.getElementById('envFlap').classList.add('open');
+    document.getElementById('waxSeal').classList.add('broken');
+    document.getElementById('hintText').textContent = '';
+    spawnSparkles();
+    setTimeout(() => {
+      document.getElementById('letterOverlay').classList.add('open');
+    }, 520);
+  }
+
+  function closeCard() {
+    document.getElementById('letterOverlay').classList.remove('open');
+    setTimeout(() => {
+      opened = false;
+      document.getElementById('envFlap').classList.remove('open');
+      document.getElementById('waxSeal').classList.remove('broken');
+      document.getElementById('hintText').textContent = '~ tap the seal to open ~';
+    }, 320);
+  }
+
+  function spawnSparkles() {
+    const syms = ['✦','✿','♡','❀','✦','✿'];
+    const cols = ['#c47a8a','#d4aa6a','#8a9e7a','#e8c4c4','#b8924a','#f4c0c8'];
+    syms.forEach((s, i) => {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        el.textContent = s;
+        el.style.left = (window.innerWidth / 2 - 60 + Math.random() * 120) + 'px';
+        el.style.top = (window.innerHeight / 2 + 20 + Math.random() * 60) + 'px';
+        el.style.color = cols[i];
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }, i * 90);
+    });
+  }
+</script>
+</body>
+</html>
